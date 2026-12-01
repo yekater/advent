@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import Snowfall from "./Snowfall";
 
 type Stage = "front" | "riddle" | "finished";
 type DayData = { locked: true; year: number } | { locked: false; lines: string[]; hint?: string };
+const staticCity = process.env.NEXT_PUBLIC_STATIC_CITY === "true";
+const basePath = staticCity ? "/advent" : "";
+const openDays: Record<1 | 2, DayData> = {
+  1: { locked: false, lines: ["Si algo dulce y caliente quieres encontrar,", "una pequeña pista tendrás que buscar.", "Ve donde dejamos el ruido de la calle al entrar,", "y mira dentro de aquello que te ayuda a caminar."], hint: "Busca cerca de la entrada, donde descansan tus zapatos." },
+  2: { locked: false, lines: ["Un gran arquitecto necesita descansar,", "antes de ponerse su sueño a diseñar.", "Ve al rincón más blando donde sueles dormir,", "con la tele de fondo queriendo seguir."] },
+};
 
 export default function WinterCity() {
   const [day, setDay] = useState<1 | 2 | null>(null);
@@ -35,6 +41,7 @@ export default function WinterCity() {
     const id = ++requestId.current;
     setDayData(null);
     setDayError(false);
+    if (staticCity) { setDayData(openDays[value]); return; }
     try {
       const response = await fetch(`/api/adventure/days/${value}`, { cache: "no-store" });
       if (!response.ok) throw new Error();
@@ -51,10 +58,10 @@ export default function WinterCity() {
   }
   function closeDay() { dialog.current?.close(); }
 
-  return <main className={`adventure ${reduced ? "reduce-motion" : ""}`} lang="es">
+  return <main className={`adventure ${reduced ? "reduce-motion" : ""}`} lang="es" style={{ "--poster-image": `url('${basePath}/winter-poster.jpg')`, "--postcard-image": `url('${basePath}/postcard-art.svg')` } as CSSProperties}>
     <div className="scene-background" aria-hidden="true">
-      <video ref={video} className="scene-video" autoPlay muted loop playsInline poster="/winter-poster.jpg">
-        <source src="/winter-city.mp4" type="video/mp4" />
+      <video ref={video} className="scene-video" autoPlay muted loop playsInline poster={`${basePath}/winter-poster.jpg`}>
+        <source src={`${basePath}/winter-city.mp4`} type="video/mp4" />
       </video>
       <div className="scene-wash" />
       <Snowfall reduced={reduced} />

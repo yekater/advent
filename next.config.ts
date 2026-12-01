@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
-  async headers() {
+  ...(process.env.GITHUB_PAGES === "true" ? { output: "export", basePath: "/advent", images: { unoptimized: true } } : {}),
+  ...(process.env.GITHUB_PAGES === "true" ? {} : { async headers() {
     return [
       {
         source: "/:path*",
@@ -15,6 +16,6 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
-  },
+  } }),
 };
 export default nextConfig;
